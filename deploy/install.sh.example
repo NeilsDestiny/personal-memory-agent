@@ -1,0 +1,34 @@
+#!/bin/sh
+set -eu
+umask 077
+cd /opt/personal-memory-agent
+# Template only. Supply host-specific values outside Git.
+: "${PMA_HOST:?}" "${PMA_INTERFACE:?}" "${PMA_BIND:?}" "${PMA_NET:?}" "${PMA_HTTPS:?}"
+test "$(hostname -s)" = "$PMA_HOST"
+test "$(id -un)" = ubuntu
+test -f models/Qwen3-4B-Q4_K_M.gguf
+ip -4 addr show dev "$PMA_INTERFACE" | grep -Fq "inet $PMA_BIND/"
+sudo -n docker image inspect personal-memory-asr:p0 python:3.11-slim-bookworm >/dev/null
+mkdir -p data/spool data/recordings secrets output
+if ! test -e secrets/auth; then
+python3 - <<'PY'
+import hashlib,secrets
+from pathlib import Path
+p=Path("secrets/login")
+if not p.exists():
+    p.write_text(secrets.token_urlsafe(24))
+salt=secrets.token_hex(16)
+h=hashlib.pbkdf2_hmac("sha256",p.read_bytes(),salt.encode(),600000).hex()
+Path("secrets/auth").write_text(salt+":"+h)
+PY
+fi
+# Explicit allowlist for the Docker context. No personal data or model files.
+tar cf - --exclude=__pycache__ deploy/Dockerfile deploy/requirements.txt backend frontend | sudo -n docker build --pull=false -t personal-memory-web:p2 -f deploy/Dockerfile -
+sudo -n docker run --name pma-web -d --pull=never --restart unless-stopped --network host \
+ --read-only --cap-drop ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" \
+ --cpus 1 --memory 512m -e "PMA_NET=$PMA_NET" -e "PMA_HTTPS=$PMA_HTTPS" \
+ -v "$PWD/data:/data" -v "$PWD/secrets/auth:/auth:ro" -v "$PWD/data/spool:/tmp" \
+ personal-memory-web:p2 --host "$PMA_BIND"
+sudo -n install -m 644 deploy/pma-worker.service /etc/systemd/system/pma-worker.service
+sudo -n systemctl daemon-reload
+sudo -n systemctl enable --now pma-worker

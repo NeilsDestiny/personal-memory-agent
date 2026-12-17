@@ -1,0 +1,15 @@
+[Unit]
+Description=Personal Memory serial inference
+After=docker.service
+Requires=docker.service
+
+[Service]
+User=ubuntu
+WorkingDirectory=/opt/personal-memory-agent
+ExecStart=/usr/bin/python3 -Bu -m worker.runner
+Restart=always
+RestartSec=5
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

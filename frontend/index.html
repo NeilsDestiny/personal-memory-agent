@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>声记 · 个人录音库</title><link rel="stylesheet" href="/app.css">
+<script defer src="/app.js"></script></head>
+<body>
+<header><nav><a class="brand" href="#home"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect width="40" height="40" rx="13" fill="#145649"/><path d="M9 18v5m5-10v14m6-19v24m6-18v12m5-9v6" stroke="#e0f6b6" stroke-width="3" stroke-linecap="round"/></svg>声记</a>
+<div id="tabs" hidden><a href="#home">录音库</a><a href="#todos">待办</a><button id="logout" class="quiet">退出</button></div></nav></header>
+<main>
+<form id="login" class="card" hidden><span class="eyebrow">PERSONAL MEMORY</span><h1>登录声记</h1><label>个人访问口令<input name="password" type="password" autocomplete="current-password" required></label><button class="primary">登录</button></form>
+<section id="home" hidden>
+<div class="hero"><div><span class="eyebrow">PERSONAL MEMORY</span><h1>我的录音库</h1><p>上传后自动转录，生成摘要与待办候选。</p></div>
+<div class="action"><button class="primary" id="add">＋ 上传录音</button><small>单个文件最大 500 MiB</small></div>
+<input hidden id="file" type="file" accept="audio/*,.qta,.mov,.mp4,.m4a,.caf"></div>
+<div class="row"><h2>历史记录</h2><form id="filter"><input type="search" name="q" placeholder="搜索标题、原文或摘要" aria-label="搜索"><input type="date" name="day" aria-label="上传日期"><button>查询</button></form></div>
+<div id="records" class="card"></div><div id="pages" class="row"></div>
+</section>
+<section id="detail" hidden></section>
+<section id="todos" hidden><h1>我的待办</h1><div id="switch"></div><div id="tasks"></div></section>
+</main><div id="notice" role="status" hidden></div>
+<template id="editor"><form class="card todo"><div class="row"><span></span><a></a></div><textarea required maxlength="2000" aria-label="事项"></textarea><div class="pair"><input placeholder="负责人" aria-label="负责人" maxlength="120"><input placeholder="截止时间" aria-label="截止时间" maxlength="120"></div><div class="buttons"><button type="button" class="danger">删除</button><button>保存修改</button><button class="primary"></button></div></form></template>
+</body></html>
