@@ -23,7 +23,7 @@ def digest(token):
 
 
 def require(request:Request):
-    key=digest(request.cookies.get("pma",""))
+    key=digest(request.cookies.get("pma_memory",""))
     with db() as c:
         if not c.execute("SELECT 1 FROM sessions WHERE hash=? AND expires>?",(key,time.time())).fetchone():
             raise HTTPException(401,"请登录")
@@ -50,7 +50,8 @@ def login(data:Login,response:Response):
     with db() as c:
         c.execute("DELETE FROM sessions WHERE expires<=?",(now,))
         c.execute("INSERT INTO sessions VALUES (?,?)",(digest(token),now+43200))
-    response.set_cookie("pma",token,max_age=43200,httponly=True,samesite="strict",
+    response.delete_cookie("pma",path="/")
+    response.set_cookie("pma_memory",token,path="/memory/",max_age=43200,httponly=True,samesite="strict",
                         secure=os.getenv("PMA_HTTPS")=="1")
     return {"ok":True}
 
@@ -60,5 +61,6 @@ def logout(request:Request,response:Response):
     key=require(request)
     with db() as c:
         c.execute("DELETE FROM sessions WHERE hash=?",(key,))
-    response.delete_cookie("pma")
+    response.delete_cookie("pma_memory",path="/memory/")
+    response.delete_cookie("pma",path="/")
     return {"ok":True}

@@ -34,7 +34,7 @@ async function api(path,method='GET',data){
   const headers={'X-PMA':'1'};
   let body=data;
   if(data && !(data instanceof FormData)){headers['Content-Type']='application/json';body=JSON.stringify(data)}
-  const r=await fetch('/api/'+path,{method,body,headers});
+  const r=await fetch('api/'+path,{method,body,headers});
   if(r.status===401)view('login');
   if(!r.ok){
     const info=await r.json().catch(()=>({}));
@@ -132,11 +132,11 @@ async function detail(id,focus,g){
   if(d.error)root.append(make('p',d.error),button('重新处理',async()=>{await api('jobs/'+id+'/retry','POST');route()}));
   const actions=make('div',null,'row'),audio=make('audio');
   if(d.filename){
-    audio.controls=true;audio.preload='metadata';audio.src='/api/audio/'+id;
+    audio.controls=true;audio.preload='metadata';audio.src='api/audio/'+id;
     const player=make('div',null,'player');player.append(audio);root.append(player);
     actions.append(link('下载原始录音',audio.src+'?original=true'));
   }
-  actions.append(link('导出 Markdown','/api/export/'+id));root.append(actions);
+  actions.append(link('导出 Markdown','api/export/'+id));root.append(actions);
   const map=new Map();
   function jump(key,play=true){
     const pair=map.get(key);if(!pair)return;
